@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C&L Creations | Greeting Cards</title>
+  <meta name="description" content="Thoughtful Christmas and birthday cards by C&L Creations." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="#" aria-label="C&L Creations home">
+      <span class="brand-mark">C&L</span>
+      <span>CREATIONS</span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#shop">Shop</a>
+      <a href="#about">Our Story</a>
+    </nav>
+    <button class="cart-button" id="cartButton" aria-label="Open cart">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L20.5 7H6.1M10 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm9 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/></svg>
+      <span>Cart</span>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">Made with care</p>
+        <h1>Little cards for<br><em>big feelings.</em></h1>
+        <p class="hero-copy">Thoughtfully designed greetings for the moments worth celebrating.</p>
+        <a class="primary-button" href="#shop">Shop all cards <span>→</span></a>
+      </div>
+      <div class="hero-art" aria-label="Greeting card illustration">
+        <div class="sun"></div>
+        <div class="card-preview back-card"><span>Joy</span></div>
+        <div class="card-preview front-card">
+          <div class="flower">✿</div>
+          <p>for you</p>
+        </div>
+        <div class="spark spark-one">✦</div>
+        <div class="spark spark-two">✦</div>
+      </div>
+    </section>
+
+    <section class="shop" id="shop">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">The collection</p>
+          <h2>Find the perfect card</h2>
+        </div>
+        <div class="filters" role="group" aria-label="Filter cards">
+          <button class="filter active" data-filter="all">All</button>
+          <button class="filter" data-filter="birthday">Birthday</button>
+          <button class="filter" data-filter="christmas">Christmas</button>
+        </div>
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <section class="about" id="about">
+      <div class="about-badge">C&L</div>
+      <div>
+        <p class="eyebrow">Our story</p>
+        <h2>Small details.<br>Meaningful moments.</h2>
+      </div>
+      <p>C&L Creations is about helping you say what matters. Each card is thoughtfully chosen and beautifully presented for birthdays, holidays, and everyday celebrations.</p>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand footer-brand" href="#"><span class="brand-mark">C&L</span><span>CREATIONS</span></a>
+    <p>Made for heartfelt moments.</p>
+  </footer>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping cart" aria-hidden="true">
+    <div class="drawer-header">
+      <h2>Your cart</h2>
+      <button class="close-button" id="closeCart" aria-label="Close cart">×</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer" id="cartFooter">
+      <div class="subtotal"><span>Subtotal</span><strong id="subtotal">$0.00</strong></div>
+      <p>Shipping calculated at checkout</p>
+      <button class="checkout-button" id="checkoutButton">Checkout with Venmo</button>
+    </div>
+  </aside>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+      <button class="close-button modal-close" id="closeModal" aria-label="Close">×</button>
+      <div class="venmo-icon">V</div>
+      <p class="eyebrow">Secure checkout</p>
+      <h2 id="checkoutTitle">Pay with Venmo</h2>
+      <p class="modal-copy">This prototype will connect to your Venmo-enabled PayPal checkout.</p>
+      <div class="order-total"><span>Order total</span><strong id="modalTotal">$0.00</strong></div>
+      <a class="venmo-button" id="venmoButton" href="https://venmo.com/" target="_blank" rel="noopener">Continue to Venmo</a>
+      <button class="continue-shopping" id="continueShopping">Continue shopping</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Added to cart</div>
+  <script src="script.js"></script>
+</body>
+</html>
