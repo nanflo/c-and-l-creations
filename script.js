@@ -1,52 +1,24 @@
-// Product listings intentionally remain empty until the owner supplies real card designs and prices.
-const products = [];
-
-// Clear any placeholder products saved during earlier prototype testing.
-localStorage.removeItem('cl-creations-cart');
-let cart = [];
-const grid = document.getElementById('productGrid');
-const cartCount = document.getElementById('cartCount');
-const cartDrawer = document.getElementById('cartDrawer');
-const overlay = document.getElementById('overlay');
-const modal = document.getElementById('modalBackdrop');
+// Catalog imports are local to this browser. Importing does not publish listings to other visitors.
+const CATALOG_KEY = 'cl-creations-shop-catalog-v1';
 const money = value => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
-
+const grid = document.getElementById('productGrid');
+let products = loadCatalog();
+let cart = [];
+function loadCatalog() { try { const data = JSON.parse(localStorage.getItem(CATALOG_KEY) || '[]'); return Array.isArray(data) ? data.filter(validProduct) : []; } catch { return []; } }
+function validProduct(item) { return item && typeof item.id === 'string' && typeof item.name === 'string' && typeof item.description === 'string' && Number.isFinite(Number(item.price)) && Number(item.price) > 0 && Number.isInteger(Number(item.stock)) && Number(item.stock) >= 0; }
+function safe(value) { const element = document.createElement('span'); element.textContent = String(value); return element.innerHTML; }
 function renderProducts() {
-  document.querySelector('.filters').hidden = true;
-  grid.innerHTML = '<div class="catalog-empty"><span aria-hidden="true">✦</span><h3>The collection is being prepared</h3><p>No cards are listed yet. Real Christmas and birthday designs will appear here once they’re ready.</p></div>';
+  if (!products.length) { grid.innerHTML = '<div class="catalog-empty"><span aria-hidden="true">✦</span><h3>The collection is being prepared</h3><p>No cards are listed yet. The owner can add real Christmas and birthday designs with the card maker.</p></div>'; return; }
+  grid.innerHTML = products.map(p => `<article class="product-card"><div class="product-art"><div class="mini-card"><span class="art-symbol" aria-hidden="true">${p.category === 'christmas' ? '❄' : p.category === 'birthday' ? '✦' : '♡'}</span><strong>${safe(p.name)}</strong><small>C&amp;L Creations</small></div></div><div class="product-info"><p class="product-category">${safe(p.category)} card · ${Number(p.stock)} in stock</p><h3>${safe(p.name)}</h3><p class="product-description">${safe(p.description)}</p><div class="product-buy"><span class="product-price">${money(Number(p.price))}</span><button class="add-button" data-add="${safe(p.id)}" ${Number(p.stock) < 1 ? 'disabled' : ''}>${Number(p.stock) < 1 ? 'Sold out' : 'Add to cart +'}</button></div></div></article>`).join('');
 }
-function cartTotal() { return 0; }
-function renderCart() {
-  cart = [];
-  cartCount.textContent = '0';
-  cartCount.setAttribute('aria-label', '0 items');
-  document.getElementById('cartItems').innerHTML = '<div class="empty-cart">Your cart is empty.<br>The shop isn’t taking orders yet.</div>';
-  document.getElementById('subtotal').textContent = money(0);
-  document.getElementById('modalTotal').textContent = money(0);
-}
-function openCart() {
-  cartDrawer.classList.add('open'); overlay.classList.add('open');
-  cartDrawer.setAttribute('aria-hidden', 'false'); document.body.classList.add('no-scroll');
-  document.getElementById('closeCart').focus();
-}
-function closeCart() {
-  cartDrawer.classList.remove('open'); overlay.classList.remove('open');
-  cartDrawer.setAttribute('aria-hidden', 'true'); document.body.classList.remove('no-scroll');
-}
-let toastTimer;
-function showToast(message) {
-  const toast = document.getElementById('toast'); toast.textContent = message; toast.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
-}
-function openModal() { showToast('Checkout will be available when the real shop is ready'); }
-function closeModal() { modal.classList.remove('open'); document.body.classList.remove('no-scroll'); }
-document.getElementById('cartButton').addEventListener('click', openCart);
-document.getElementById('closeCart').addEventListener('click', closeCart);
-overlay.addEventListener('click', closeCart);
-document.getElementById('checkoutButton').addEventListener('click', openModal);
-document.getElementById('closeModal').addEventListener('click', closeModal);
-document.getElementById('continueShopping').addEventListener('click', closeModal);
-modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
-document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeModal(); closeCart(); } });
-renderProducts();
-renderCart();
+function renderCart() { cart = cart.filter(row => products.some(p => p.id === row.id)); const count = cart.reduce((total,row) => total + row.quantity,0); document.getElementById('cartCount').textContent = count; document.getElementById('cartCount').setAttribute('aria-label', `${count} items`); const items = document.getElementById('cartItems'); items.innerHTML = cart.length ? cart.map(row => { const p=products.find(item=>item.id===row.id); return `<div class="cart-row"><div class="cart-thumb">${p.category==='christmas'?'❄':'✦'}</div><div><div class="cart-item-name">${safe(p.name)}</div><div class="cart-item-price">${money(Number(p.price))} each</div><div class="quantity-controls"><button data-quantity="${safe(p.id)}" data-change="-1" aria-label="Remove one">−</button><span>${row.quantity}</span><button data-quantity="${safe(p.id)}" data-change="1" aria-label="Add one" ${row.quantity>=Number(p.stock)?'disabled':''}>+</button></div></div><div><strong>${money(Number(p.price)*row.quantity)}</strong><br><button class="remove-item" data-remove="${safe(p.id)}">Remove</button></div></div>`; }).join('') : '<div class="empty-cart">Your cart is empty.<br>Add a real card to see it here.</div>'; const total=cart.reduce((sum,row)=>sum+Number(products.find(p=>p.id===row.id).price)*row.quantity,0); document.getElementById('subtotal').textContent=money(total); document.getElementById('modalTotal').textContent=money(total); }
+function showToast(message) { const toast=document.getElementById('toast'); toast.textContent=message; toast.classList.add('show'); window.setTimeout(()=>toast.classList.remove('show'),2300); }
+function saveCatalog() { localStorage.setItem(CATALOG_KEY,JSON.stringify(products)); renderProducts(); renderCart(); }
+document.getElementById('catalogFile').addEventListener('change', async event => { const file=event.target.files?.[0]; if(!file)return; const status=document.getElementById('importStatus'); try { const data=JSON.parse(await file.text()); const incoming=Array.isArray(data)?data:data.products; if(!Array.isArray(incoming)||!incoming.every(validProduct)) throw new Error('The file does not contain a valid C&L catalog.'); const unique=new Map(); incoming.forEach(p=>unique.set(p.id,{id:p.id,name:p.name.trim(),description:p.description.trim(),category:['birthday','christmas','other'].includes(p.category)?p.category:'other',price:Number(p.price),stock:Number(p.stock)})); products=[...unique.values()]; cart=[]; saveCatalog(); document.getElementById('clearCatalog').hidden=!products.length; status.textContent=`Imported ${products.length} card listing${products.length===1?'':'s'} in this browser only.`; } catch(error) { status.textContent=error.message||'Could not import catalog.'; } finally { event.target.value=''; } });
+document.getElementById('clearCatalog').addEventListener('click',()=>{products=[];cart=[];localStorage.removeItem(CATALOG_KEY);document.getElementById('clearCatalog').hidden=true;document.getElementById('importStatus').textContent='Local catalog cleared.';renderProducts();renderCart();});
+grid.addEventListener('click',event=>{const button=event.target.closest('[data-add]');if(!button)return;const product=products.find(p=>p.id===button.dataset.add);if(!product||product.stock<1)return;const row=cart.find(item=>item.id===product.id);if(row){if(row.quantity>=product.stock){showToast('Only the available stock can be added');return;}row.quantity++;}else cart.push({id:product.id,quantity:1});renderCart();showToast('Added to cart');});
+document.getElementById('cartItems').addEventListener('click',event=>{const remove=event.target.closest('[data-remove]');const quantity=event.target.closest('[data-quantity]');if(remove){cart=cart.filter(row=>row.id!==remove.dataset.remove);renderCart();return;}if(quantity){const row=cart.find(item=>item.id===quantity.dataset.quantity);const product=products.find(p=>p.id===quantity.dataset.quantity);if(!row||!product)return;row.quantity+=Number(quantity.dataset.change);if(row.quantity<=0)cart=cart.filter(item=>item!==row);else if(row.quantity>product.stock)row.quantity=product.stock;renderCart();}});
+const drawer=document.getElementById('cartDrawer'),overlay=document.getElementById('overlay'),modal=document.getElementById('modalBackdrop');
+function openCart(){drawer.classList.add('open');overlay.classList.add('open');drawer.setAttribute('aria-hidden','false');document.body.classList.add('no-scroll');document.getElementById('closeCart').focus();}function closeCart(){drawer.classList.remove('open');overlay.classList.remove('open');drawer.setAttribute('aria-hidden','true');document.body.classList.remove('no-scroll');}
+document.getElementById('cartButton').addEventListener('click',openCart);document.getElementById('closeCart').addEventListener('click',closeCart);overlay.addEventListener('click',closeCart);document.getElementById('checkoutButton').addEventListener('click',()=>showToast('Checkout will be available when secure payments are connected.'));document.getElementById('closeModal').addEventListener('click',()=>modal.classList.remove('open'));document.getElementById('continueShopping').addEventListener('click',()=>modal.classList.remove('open'));document.addEventListener('keydown',event=>{if(event.key==='Escape')closeCart();});
+document.getElementById('clearCatalog').hidden=!products.length;renderProducts();renderCart();
